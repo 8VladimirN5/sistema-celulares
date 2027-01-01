@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ElectroBit - Componentes electrónicos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{b:'#0B6E7A',bd:'#084E57',c:'#E08A1E',ink:'#12262B',bg:'#F4F7F6',ln:'#D7E0DE'}}}}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style type="text/tailwindcss">
+@layer components{
+ .btn{@apply px-3.5 py-2 rounded-lg text-sm font-semibold transition inline-flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed}
+ .bp{@apply bg-b text-white hover:bg-bd}
+ .bc{@apply bg-c text-white hover:brightness-95}
+ .bo{@apply border border-ln bg-white text-ink hover:bg-bg}
+ .btn.on{@apply bg-b text-white border-b}
+ .inp{@apply w-full px-3 py-2 bg-white border border-ln rounded-lg text-base sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-b/40 focus:border-b}
+ .lbl{@apply block text-xs font-semibold text-ink/70 mb-1}
+ .card{@apply bg-white border border-ln rounded-xl}
+ .mod{@apply fixed inset-0 z-50 bg-ink/50 items-center justify-center p-3 overflow-y-auto}
+ .mod>*{@apply bg-white rounded-xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5}
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+@media print{body *{visibility:hidden}#nota-area,#nota-area *{visibility:visible}#nota-area{position:absolute;left:0;top:0;width:100%}}
+body{font-family:'IBM Plex Sans',sans-serif}
+</style>
+</head>
+<body class="bg-bg text-ink antialiased min-h-screen">
+
+<header class="bg-b text-white sticky top-0 z-30">
+ <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center gap-3">
+  <i class="fa-solid fa-microchip text-2xl text-c"></i>
+  <div class="mr-auto min-w-0"><h1 id="brand" class="font-bold text-lg leading-none truncate">ElectroBit</h1><span id="role" class="text-[11px] text-white/70">Modo cliente</span></div>
+  <nav id="nav" class="hidden md:flex gap-1"></nav>
+  <button id="btn-admin" class="btn bc !py-1.5 shrink-0" onclick="toggleAdmin()"></button>
+ </div>
+ <nav id="nav-m" class="md:hidden grid border-t border-white/15"></nav>
+</header>
+
+<!-- BANNER DE ELECTRÓNICA (visible en ambos modos) -->
+<div class="bg-bd text-white relative overflow-hidden">
+ <svg class="absolute inset-0 w-full h-full opacity-25 md:opacity-100" viewBox="0 0 800 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <defs><radialGradient id="gl"><stop offset="0" stop-color="#E08A1E" stop-opacity=".9"/><stop offset="1" stop-color="#E08A1E" stop-opacity="0"/></radialGradient></defs>
+  <g fill="none" stroke="#2AA3B0" stroke-opacity=".5" stroke-width="2"><path d="M330 40H500L525 70H552"/><path d="M300 90H552"/><path d="M360 160H500L525 130H552"/><path d="M668 70H700L730 100V150"/><path d="M668 110H800"/><path d="M668 130H780"/></g>
+  <g fill="#2AA3B0" fill-opacity=".7"><circle cx="330" cy="40" r="4"/><circle cx="300" cy="90" r="4"/><circle cx="360" cy="160" r="4"/><circle cx="780" cy="130" r="4"/></g>
+  <g stroke="#C9D6D8" stroke-width="3"><path d="M575 42v8M595 42v8M615 42v8M635 42v8M575 150v8M595 150v8M615 150v8M635 150v8M552 70h8M552 90h8M552 110h8M552 130h8M660 70h8M660 90h8M660 110h8M660 130h8"/></g>
+  <rect x="560" y="50" width="100" height="100" rx="6" fill="#0A3A41" stroke="#E08A1E" stroke-width="2"/>
+  <circle cx="574" cy="64" r="3" fill="#E08A1E"/>
+  <text x="610" y="106" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="IBM Plex Sans,sans-serif">ESP32</text>
+  <rect x="405" y="30" width="70" height="20" rx="10" fill="#D9B98C"/><rect x="422" y="30" width="6" height="20" fill="#B3261E"/><rect x="436" y="30" width="6" height="20" fill="#5B2C83"/><rect x="450" y="30" width="6" height="20" fill="#8B5A2B"/>
+  <rect x="428" y="148" width="24" height="24" rx="12" fill="#0A3A41" stroke="#C9D6D8" stroke-width="2"/><path d="M434 160h12" stroke="#C9D6D8" stroke-width="2"/>
+  <circle cx="730" cy="150" r="30" fill="url(#gl)"/><circle cx="730" cy="150" r="9" fill="#E08A1E"/>
+ </svg>
+ <div class="relative max-w-7xl mx-auto px-4 py-6 md:py-8">
+  <h2 class="text-2xl md:text-3xl font-bold max-w-md leading-tight">Componentes electrónicos para tus proyectos</h2>
+  <p class="text-white/80 text-sm mt-1.5 max-w-sm">Arduino, ESP32, sensores, resistencias y LEDs con stock en tiempo real.</p>
+ </div>
+</div>
+
+<main class="max-w-7xl mx-auto p-3 md:p-5">
+
+ <!-- CATÁLOGO + CARRITO -->
+ <section id="s-cat" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+  <div class="lg:col-span-2 space-y-3 min-w-0">
+   <div class="card p-3 space-y-2.5">
+    <div class="flex gap-2">
+     <input id="q" class="inp" placeholder="Buscar placa, sensor, resistencia..." oninput="rCat()">
+     <button class="btn bo whitespace-nowrap" onclick="openTrack()"><i class="fa-solid fa-truck-fast"></i><span class="hidden sm:inline">Mi pedido</span></button>
+    </div>
+    <div id="chips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+   </div>
+   <div id="grid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+  </div>
+
+  <aside id="cartbox" class="card p-4 h-fit lg:sticky lg:top-20 space-y-3 min-w-0">
+   <div class="flex justify-between items-center">
+    <h2 class="font-bold"><i class="fa-solid fa-cart-shopping text-c mr-1"></i> Mi carrito</h2>
+    <button class="text-xs text-red-600 font-semibold" onclick="clearCart()">Vaciar</button>
+   </div>
+   <div id="cart" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+   <div id="disc" class="hidden text-xs rounded-lg bg-amber-50 text-amber-900 px-3 py-2"></div>
+   <div class="space-y-2.5">
+    <div><label class="lbl" id="cn-l">Nombre</label><input id="cn" class="inp" autocomplete="name"></div>
+    <div id="cpw"><label class="lbl">Teléfono / WhatsApp</label><input id="cp" class="inp" inputmode="tel" autocomplete="tel"></div>
+    <div id="enw">
+     <label class="lbl">Entrega</label>
+     <div class="grid grid-cols-2 gap-2">
+      <button data-g="en" data-v="Recojo" onclick="pick(this)" class="btn bo">Recojo</button>
+      <button data-g="en" data-v="Envío" onclick="pick(this)" class="btn bo">Envío</button>
+     </div>
+     <p id="en-h" class="text-xs text-ink/60 mt-1"></p>
+     <input id="cd" class="inp mt-2 hidden" placeholder="Dirección y ciudad de envío">
+    </div>
+    <div>
+     <label class="lbl">Forma de pago</label>
+     <div class="grid grid-cols-2 gap-2">
+      <button data-g="pay" data-v="Efectivo" onclick="pick(this)" class="btn bo">Efectivo</button>
+      <button data-g="pay" data-v="QR" onclick="pick(this)" class="btn bo">QR</button>
+     </div>
+    </div>
+    <div id="qrbox" class="hidden text-center bg-bg rounded-lg p-3"></div>
+   </div>
+   <div class="text-sm space-y-1 border-t border-ln pt-3">
+    <div class="flex justify-between"><span>Subtotal</span><span id="tsub"></span></div>
+    <div id="rdc" class="flex justify-between text-emerald-700"><span>Descuento por cantidad</span><span id="tdc"></span></div>
+    <div class="flex justify-between text-lg font-bold"><span>Total</span><span id="ttot" class="text-b"></span></div>
+   </div>
+   <button id="send" class="btn bc w-full !py-3" onclick="sendOrder()"></button>
+  </aside>
+ </section>
+
+ <section id="s-ped" class="hidden"></section>
+ <section id="s-his" class="hidden"></section>
+ <section id="s-inv" class="hidden"></section>
+ <section id="s-prov" class="hidden"></section>
+ <section id="s-cfg" class="hidden"></section>
+</main>
+
+<a href="#cartbox" id="fab" class="lg:hidden btn bc fixed bottom-4 right-4 z-20 shadow-lg !rounded-full !py-3"><i class="fa-solid fa-cart-shopping"></i><span id="fabn">0</span></a>
+
+<!-- MODALES -->
+<div id="m-det" class="mod hidden"><div></div></div>
+
+<div id="m-trk" class="mod hidden"><div class="space-y-3">
+ <h3 class="font-bold text-lg">Consultar pedido</h3>
+ <div class="flex gap-2"><input id="tk" class="inp" placeholder="Código, ej. EB-4K9Q2"><button class="btn bp" onclick="track()">Buscar</button></div>
+ <div id="tr" class="text-sm"></div>
+ <button class="btn bo w-full" onclick="hide('m-trk')">Cerrar</button>
+</div></div>
+
+<div id="m-prod" class="mod hidden"><form onsubmit="saveProd(event)" class="space-y-3">
+ <h3 id="mp-t" class="font-bold text-lg">Nuevo producto</h3><input type="hidden" id="pi">
+ <div><label class="lbl">Nombre</label><input id="pn" required class="inp" placeholder="Ej. Arduino UNO R3"></div>
+ <div class="grid grid-cols-2 gap-3">
+  <div><label class="lbl">Categoría</label><select id="pc" class="inp"></select></div>
+  <div><label class="lbl">Código / SKU</label><input id="ps" class="inp"></div>
+  <div><label class="lbl">Precio (Bs.)</label><input id="pp" type="number" step="0.01" min="0" required class="inp"></div>
+  <div><label class="lbl">Precio anterior (oferta)</label><input id="pa" type="number" step="0.01" min="0" class="inp"></div>
+  <div><label class="lbl">Stock</label><input id="pst" type="number" min="0" required class="inp"></div>
+  <div class="flex items-end pb-2"><label class="text-sm flex gap-2 items-center"><input type="checkbox" id="pf"> Destacado</label></div>
+ </div>
+ <div><label class="lbl">Descripción</label><textarea id="pd" rows="3" class="inp"></textarea></div>
+ <div><label class="lbl">Especificaciones (una por línea, ej. Voltaje: 5V)</label><textarea id="pe" rows="3" class="inp"></textarea></div>
+ <div><label class="lbl">Enlace al datasheet (opcional)</label><input id="pl" type="url" class="inp" placeholder="https://"></div>
+ <div><label class="lbl">Foto</label><input type="file" accept="image/*" onchange="pickImg(this)" class="text-xs"><img id="pv" class="hidden h-24 mt-2 rounded border border-ln"></div>
+ <div class="flex justify-end gap-2"><button type="button" class="btn bo" onclick="hide('m-prod')">Cancelar</button><button class="btn bp">Guardar producto</button></div>
+</form></div>
+
+<div id="m-adm" class="mod hidden"><form onsubmit="loginAdmin(event)" class="space-y-3">
+ <h3 class="font-bold text-lg"><i class="fa-solid fa-lock text-b"></i> Modo administrador</h3>
+ <div><label class="lbl" for="adm-p">Clave de administrador</label><input id="adm-p" type="password" autocomplete="off" enterkeyhint="go" class="inp"></div>
+ <p id="adm-e" class="hidden text-sm text-red-600">Clave incorrecta.</p>
+ <div class="flex justify-end gap-2"><button type="button" class="btn bo" onclick="closeAdm()">Cancelar</button><button class="btn bp">Entrar</button></div>
+</form></div>
+
+<div id="m-nota" class="mod hidden"><div class="space-y-3">
+ <div class="flex justify-between items-center"><h3 class="font-bold text-lg"><i class="fa-solid fa-circle-check text-emerald-600"></i> Nota de venta</h3><button onclick="hide('m-nota')" class="text-ink/50" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+ <div id="nota-area" class="bg-white border border-ln rounded-lg p-4 text-xs font-mono space-y-2"></div>
+ <div class="grid grid-cols-3 gap-2">
+  <button class="btn bo" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir</button>
+  <button class="btn bp" onclick="notaPDF()"><i class="fa-solid fa-file-pdf"></i> Descargar</button>
+  <button class="btn bc" onclick="notaShare()"><i class="fa-brands fa-whatsapp"></i> Compartir</button>
+ </div>
+</div></div>
+
+<div id="m-cash" class="mod hidden"><div class="!max-w-xl space-y-4">
+ <div class="flex justify-between items-start"><div><h3 class="font-bold text-lg">Resumen y cobro</h3><p class="text-xs text-ink/60">Revisa los detalles antes de confirmar la venta</p></div><button onclick="hide('m-cash')" class="text-ink/50" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <div class="bg-bg rounded-lg p-3 space-y-2 text-sm">
+   <div class="flex justify-between text-xs text-ink/70"><span>Unidades: <b id="ca-i">0</b></span><span>Subtotal: <b id="ca-s"></b></span></div>
+   <div class="border-t border-ln pt-2 flex justify-between items-baseline"><span class="font-semibold">Total a cobrar</span><b id="ca-t" class="text-2xl text-b"></b></div>
+   <p class="text-xs text-ink/70 border-t border-ln pt-2">Cliente: <b id="ca-c"></b><br>Método: <b class="text-b">Efectivo</b></p>
+  </div>
+  <div class="bg-bg rounded-lg p-3 flex flex-col justify-center gap-1"><label class="lbl !mb-0">Efectivo recibido (Bs.)</label><input id="ca-r" type="number" step="0.10" min="0" oninput="cashCalc()" placeholder="0.00" class="inp !text-lg !font-bold"></div>
+ </div>
+ <div><p class="lbl">Billetes</p><div class="grid grid-cols-5 gap-2">
+  <button onclick="cashAdd(200)" class="rounded-lg border-2 border-pink-300 bg-pink-50 text-pink-700 py-2 flex flex-col items-center hover:brightness-95"><span class="text-[10px] opacity-70">Billete</span><b class="text-sm">Bs 200</b></button>
+  <button onclick="cashAdd(100)" class="rounded-lg border-2 border-red-300 bg-red-50 text-red-700 py-2 flex flex-col items-center hover:brightness-95"><span class="text-[10px] opacity-70">Billete</span><b class="text-sm">Bs 100</b></button>
+  <button onclick="cashAdd(50)" class="rounded-lg border-2 border-purple-300 bg-purple-50 text-purple-700 py-2 flex flex-col items-center hover:brightness-95"><span class="text-[10px] opacity-70">Billete</span><b class="text-sm">Bs 50</b></button>
+  <button onclick="cashAdd(20)" class="rounded-lg border-2 border-orange-300 bg-orange-50 text-orange-700 py-2 flex flex-col items-center hover:brightness-95"><span class="text-[10px] opacity-70">Billete</span><b class="text-sm">Bs 20</b></button>
+  <button onclick="cashAdd(10)" class="rounded-lg border-2 border-sky-300 bg-sky-50 text-sky-700 py-2 flex flex-col items-center hover:brightness-95"><span class="text-[10px] opacity-70">Billete</span><b class="text-sm">Bs 10</b></button>
+ </div></div>
+ <div><p class="lbl">Monedas</p><div class="grid grid-cols-6 gap-1.5">
+  <button onclick="cashAdd(5)" class="rounded-full border-2 border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold py-2 hover:brightness-95">5 Bs</button>
+  <button onclick="cashAdd(2)" class="rounded-full border-2 border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold py-2 hover:brightness-95">2 Bs</button>
+  <button onclick="cashAdd(1)" class="rounded-full border-2 border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold py-2 hover:brightness-95">1 Bs</button>
+  <button onclick="cashAdd(0.5)" class="rounded-full border-2 border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold py-2 hover:brightness-95">50 ctv</button>
+  <button onclick="cashAdd(0.2)" class="rounded-full border-2 border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold py-2 hover:brightness-95">20 ctv</button>
+  <button onclick="cashAdd(0.1)" class="rounded-full border-2 border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold py-2 hover:brightness-95">10 ctv</button>
+ </div></div>
+ <div class="grid grid-cols-2 gap-3"><button onclick="cashClear()" class="btn bo">Limpiar</button><button onclick="cashExact()" class="btn bo !border-b !text-b">Monto exacto</button></div>
+ <div class="bg-emerald-50 border border-emerald-300 rounded-lg p-3 flex justify-between items-center"><span class="font-semibold text-emerald-800 text-sm"><i class="fa-solid fa-coins mr-1"></i> Cambio a devolver</span><span id="ca-ch" class="text-2xl font-bold text-emerald-700"></span></div>
+ <div class="flex justify-end gap-2"><button class="btn bo" onclick="hide('m-cash')">Cancelar</button><button id="ca-ok" class="btn bp" onclick="sendOrder(true)"><i class="fa-solid fa-cash-register"></i> Cobrar y entregar cambio</button></div>
+</div></div>
+
+<div id="m-prov" class="mod hidden"><form onsubmit="saveProv(event)" class="space-y-3">
+ <h3 class="font-bold text-lg">Nuevo proveedor</h3>
+ <div><label class="lbl">Empresa</label><input id="pv-e" required class="inp"></div>
+ <div><label class="lbl">Contacto</label><input id="pv-c" class="inp"></div>
+ <div><label class="lbl">Teléfono / WhatsApp</label><input id="pv-t" required inputmode="tel" class="inp"></div>
+ <div><label class="lbl">Notas</label><input id="pv-n" class="inp" placeholder="Ej. Entregas los jueves"></div>
+ <div class="flex justify-end gap-2"><button type="button" class="btn bo" onclick="hide('m-prov')">Cancelar</button><button class="btn bp">Guardar proveedor</button></div>
+</form></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import {getFirestore,collection,onSnapshot,doc,addDoc,setDoc,getDoc,updateDoc,deleteDoc,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const db=getFirestore(initializeApp({
+ apiKey:"AIzaSyCUwW3jSbthuALOzhhqajPl-OGZRsKxEOI",
+ authDomain:"electrobit-store.firebaseapp.com",
+ projectId:"electrobit-store",
+ storageBucket:"electrobit-store.firebasestorage.app",
+ messagingSenderId:"165958737663",
+ appId:"1:165958737663:web:24ea40f74b39728f5cb6ca"
+}));
+
+// CLAVE DEL MODO ADMINISTRADOR
+const ADMIN_PASSWORD="admin815";
+
+const $=id=>document.getElementById(id),W=window;
+const CATS=['Placas','Sensores','Módulos','Resistencias','LEDs','Cables y protoboards','Herramientas','Kits'];
+const DEF={nombre:'ElectroBit',whatsapp:'59100000000',direccion:'',stockBajo:5,descuentos:[{min:10,pct:5},{min:50,pct:8},{min:100,pct:10}],qr:''};
+const T=[['cat','Catálogo','fa-store','Catálogo'],['ped','Pedidos','fa-bell','Pedidos'],['his','Historial','fa-chart-line','Historial'],['inv','Inventario','fa-boxes-stacked','Stock'],['prov','Proveedores','fa-truck','Provee.'],['cfg','Configuración','fa-gear','Ajustes']];
+const E={pendiente:'bg-amber-100 text-amber-800',confirmado:'bg-sky-100 text-sky-800',entregado:'bg-emerald-100 text-emerald-800',cancelado:'bg-red-100 text-red-700'};
+const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="4" fill="#cfe3e1"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8" stroke="#0B6E7A" stroke-width="3"/></svg>');
+
+let P=[],O=[],V=[],C={...DEF},cart={},tab='cat',cat='Todos',img='',cfgQR='',st={en:'Recojo',pay:'Efectivo'};
+let admin=sessionStorage.getItem('eb_admin')=='1';
+try{cart=JSON.parse(localStorage.getItem('eb_cart')||'{}')}catch{}
+
+const bs=n=>'Bs. '+(+n).toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=f=>new Date(f).toLocaleString('es-BO',{dateStyle:'short',timeStyle:'short'});
+const wa=t=>{t=String(t).replace(/\D/g,'');return t.startsWith('591')?t:'591'+t};
+const badge=e=>`<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${E[e]||''}">${e}</span>`;
+const low=p=>p.stock<=C.stockBajo;
+const pend=()=>O.filter(o=>o.estado=='pendiente').length;
+const opened=[];let guarded=false;
+const guard=()=>{if(!guarded){guarded=true;history.pushState({g:1},'')}};
+const show=id=>{$(id).classList.remove('hidden');$(id).classList.add('flex');if(!opened.includes(id))opened.push(id);guard()};
+const hide=id=>{$(id).classList.add('hidden');$(id).classList.remove('flex');const i=opened.indexOf(id);if(i>-1)opened.splice(i,1);if(document.activeElement)document.activeElement.blur()};
+document.addEventListener('click',guard,{once:true});
+// Botón/gesto "atrás": cierra la ventana abierta o vuelve al catálogo; solo sale desde el catálogo
+addEventListener('popstate',()=>{
+ if(opened.length)hide(opened[opened.length-1]);
+ else if(tab!='cat')goTab('cat');
+ else{guarded=false;history.back();return}
+ history.pushState({g:1},'');
+});
+
+// ---------- DATOS EN TIEMPO REAL ----------
+const sub=(n,fn)=>onSnapshot(collection(db,n),s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));render()},e=>console.error(n,e));
+sub('productos',d=>P=d);
+sub('pedidos',d=>O=d.sort((a,b)=>b.fecha-a.fecha));
+sub('proveedores',d=>V=d);
+onSnapshot(doc(db,'configuracion','tienda'),s=>{C={...DEF,...(s.exists()?s.data():{})};render()});
+
+function render(){nav();rCat();rCart();if(admin){rPed();rHis();rInv();rProv()}}
+
+// ---------- NAVEGACIÓN Y MODO ----------
+function nav(){
+ const ts=T.filter(t=>admin||t[0]=='cat'),n=pend();
+ $('nav').innerHTML=admin?ts.map(t=>`<button onclick="goTab('${t[0]}')" class="btn !py-1.5 ${tab==t[0]?'bg-white text-b':'text-white hover:bg-white/10'}"><i class="fa-solid ${t[2]}"></i>${t[1]}${t[0]=='ped'&&n?`<span class="bg-c text-white text-[10px] px-1.5 rounded-full">${n}</span>`:''}</button>`).join(''):'';
+ $('nav-m').classList.toggle('hidden',!admin);
+ $('nav-m').style.gridTemplateColumns=`repeat(${ts.length},minmax(0,1fr))`;
+ $('nav-m').innerHTML=admin?ts.map(t=>`<button onclick="goTab('${t[0]}')" class="relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${tab==t[0]?'bg-white/15 text-white border-b-2 border-c':'text-white/75'}"><i class="fa-solid ${t[2]} text-base"></i>${t[3]}${t[0]=='ped'&&n?`<span class="absolute top-1 right-[18%] bg-c text-white text-[9px] px-1 rounded-full">${n}</span>`:''}</button>`).join(''):'';
+ $('role').textContent=admin?'Modo administrador':'Modo cliente';
+ $('brand').textContent=C.nombre;document.title=C.nombre+' - Componentes electrónicos';
+ $('btn-admin').innerHTML=admin?'<i class="fa-solid fa-right-from-bracket"></i><span>Salir</span>':'<i class="fa-solid fa-lock"></i><span class="sm:hidden">Admin</span><span class="hidden sm:inline">Administrador</span>';
+}
+function goTab(t){tab=t;if(t=='cfg')rCfg();['cat','ped','his','inv','prov','cfg'].forEach(x=>$('s-'+x).classList.toggle('hidden',x!=tab));$('fab').classList.toggle('hidden',tab!='cat');nav();scrollTo(0,0)}
+function toggleAdmin(){
+ if(admin){admin=false;sessionStorage.removeItem('eb_admin');mode();goTab('cat');render()}
+ else{$('adm-p').value='';$('adm-e').classList.add('hidden');show('m-adm');setTimeout(()=>$('adm-p').focus(),80)}
+}
+function closeAdm(){$('adm-p').blur();hide('m-adm')}
+function loginAdmin(e){
+ e.preventDefault();
+ if($('adm-p').value!==ADMIN_PASSWORD){$('adm-e').classList.remove('hidden');return}
+ closeAdm();admin=true;sessionStorage.setItem('eb_admin','1');mode();goTab('cat');render();
+}
+function mode(){
+ $('send').innerHTML=admin?'<i class="fa-solid fa-cash-register"></i> Registrar venta':'<i class="fa-brands fa-whatsapp text-lg"></i> Enviar pedido por WhatsApp';
+ $('cn-l').textContent=admin?'Cliente (opcional)':'Nombre';
+ $('cpw').classList.toggle('hidden',admin);$('enw').classList.toggle('hidden',admin);sync();
+}
+function pick(el){st[el.dataset.g]=el.dataset.v;sync()}
+function sync(){
+ document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',st[b.dataset.g]==b.dataset.v));
+ $('cd').classList.toggle('hidden',st.en!='Envío'||admin);
+ $('en-h').textContent=st.en=='Envío'?'El costo de envío se coordina por WhatsApp.':(C.direccion?'Recoges en: '+C.direccion:'');
+ $('qrbox').classList.toggle('hidden',st.pay!='QR');
+ $('qrbox').innerHTML=C.qr?`<p class="text-xs mb-2">Escanea el QR para pagar</p><img src="${C.qr}" class="h-40 w-40 mx-auto object-contain bg-white border border-ln rounded-lg p-1">`:'<p class="text-xs">Te enviaremos el QR de pago por WhatsApp.</p>';
+}
+
+// ---------- CATÁLOGO ----------
+function setCat(c){cat=c;rCat()}
+function card(p){
+ const out=p.stock<=0;
+ return `<div class="card overflow-hidden flex flex-col ${out?'opacity-60':'hover:border-b cursor-pointer'}" onclick="detail('${p.id}')">
+ <div class="relative aspect-square bg-bg"><img src="${p.imagenUrl||PH}" class="w-full h-full object-contain p-2" loading="lazy" alt="">
+ ${p.destacado?'<span class="absolute top-2 left-2 bg-c text-white text-[10px] font-semibold px-2 py-0.5 rounded">Destacado</span>':''}
+ ${out?'<span class="absolute top-2 right-2 bg-ink text-white text-[10px] font-semibold px-2 py-0.5 rounded">Agotado</span>':low(p)?`<span class="absolute top-2 right-2 bg-amber-100 text-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded">Quedan ${p.stock}</span>`:''}</div>
+ <div class="p-3 flex flex-col gap-1 flex-1"><p class="text-[11px] text-ink/60">${esc(p.categoria)}</p><h3 class="font-semibold text-sm leading-snug">${esc(p.nombre)}</h3>
+ <div class="mt-auto flex items-end justify-between pt-2"><div>${p.precioAnterior>p.precio?`<s class="text-xs text-ink/50 block">${bs(p.precioAnterior)}</s>`:''}<span class="font-bold text-b">${bs(p.precio)}</span></div>
+ <button class="btn bp !px-2.5 !py-1.5" ${out?'disabled':''} onclick="event.stopPropagation();add('${p.id}')" aria-label="Agregar al carrito"><i class="fa-solid fa-cart-plus"></i></button></div></div></div>`;
+}
+function rCat(){
+ const q=$('q').value.toLowerCase().trim();
+ $('chips').innerHTML=['Todos',...CATS].map(c=>`<button data-c="${c}" onclick="setCat(this.dataset.c)" class="btn !py-1.5 whitespace-nowrap ${c==cat?'bg-b text-white':'bo'}">${c}</button>`).join('');
+ const l=P.filter(p=>(cat=='Todos'||p.categoria==cat)&&(!q||[p.nombre,p.categoria,p.sku,p.descripcion].join(' ').toLowerCase().includes(q))).sort((a,b)=>(!!b.destacado-!!a.destacado)||String(a.nombre).localeCompare(b.nombre));
+ $('grid').innerHTML=l.length?l.map(card).join(''):`<p class="col-span-full card p-8 text-center text-ink/60">${P.length?'No hay productos con esa búsqueda.':'Aún no hay productos. El administrador puede cargarlos desde Inventario.'}</p>`;
+}
+function detail(id){
+ const p=P.find(x=>x.id==id);if(!p)return;
+ const sp=(p.especificaciones||'').split('\n').filter(Boolean).map(l=>{const i=l.indexOf(':');return i>0?`<li><b>${esc(l.slice(0,i))}:</b>${esc(l.slice(i+1))}</li>`:`<li>${esc(l)}</li>`}).join('');
+ $('m-det').firstElementChild.innerHTML=`<div class="flex justify-between"><span class="text-xs text-ink/60">${esc(p.categoria)}${p.sku?' - '+esc(p.sku):''}</span><button onclick="hide('m-det')" class="text-ink/50" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+ <img src="${p.imagenUrl||PH}" class="w-full h-52 object-contain bg-bg rounded-lg my-2" alt="">
+ <h3 class="font-bold text-lg">${esc(p.nombre)}</h3>
+ <p class="text-sm mt-1 whitespace-pre-line text-ink/80">${esc(p.descripcion||'Sin descripción.')}</p>
+ ${sp?`<ul class="text-sm mt-3 list-disc pl-5 space-y-0.5">${sp}</ul>`:''}
+ ${/^https?:\/\//.test(p.datasheet||'')?`<a href="${esc(p.datasheet)}" target="_blank" rel="noopener" class="text-sm text-b font-semibold mt-3 inline-block"><i class="fa-solid fa-file-lines"></i> Ver datasheet</a>`:''}
+ <div class="flex items-center justify-between mt-4"><div><b class="text-xl text-b">${bs(p.precio)}</b><p class="text-xs ${low(p)?'text-amber-700':'text-ink/60'}">${p.stock>0?p.stock+' en stock':'Agotado'}</p></div>
+ <button class="btn bc" ${p.stock<=0?'disabled':''} onclick="add('${p.id}');hide('m-det')"><i class="fa-solid fa-cart-plus"></i> Agregar</button></div>`;
+ show('m-det');
+}
+
+// ---------- CARRITO ----------
+const saveCart=()=>{try{localStorage.setItem('eb_cart',JSON.stringify(cart))}catch{}};
+function setQty(id,v){const p=P.find(x=>x.id==id);v=parseInt(v)||0;if(p&&v>p.stock){alert(`Solo hay ${p.stock} unidades de ${p.nombre}.`);v=p.stock}v>0?cart[id]=v:delete cart[id];saveCart();rCart()}
+function qty(id,d){setQty(id,(cart[id]||0)+d)}
+const add=id=>qty(id,1);
+function clearCart(){cart={};saveCart();rCart()}
+function calc(){
+ const items=Object.entries(cart).map(([id,q])=>({p:P.find(x=>x.id==id),q})).filter(x=>x.p);
+ const u=items.reduce((a,x)=>a+x.q,0),s=items.reduce((a,x)=>a+x.q*x.p.precio,0);
+ const tiers=[...C.descuentos].sort((a,b)=>a.min-b.min);let t=null;tiers.forEach(d=>{if(u>=d.min)t=d});
+ const pct=t?t.pct:0,dc=+(s*pct/100).toFixed(2);
+ return{items,u,sub:s,pct,dc,tot:s-dc,nx:tiers.find(d=>d.min>u)};
+}
+function rCart(){
+ const k=calc();
+ $('cart').innerHTML=k.items.length?k.items.map(({p,q})=>`<div class="flex gap-2 items-center text-sm"><div class="flex-1 min-w-0"><p class="font-medium truncate">${esc(p.nombre)}</p><p class="text-xs text-ink/60">${bs(p.precio)} c/u</p></div>
+ <button class="btn bo !px-2 !py-1" onclick="qty('${p.id}',-1)" aria-label="Quitar uno">-</button>
+ <input type="number" min="1" value="${q}" onchange="setQty('${p.id}',this.value)" class="inp !w-14 !px-1 text-center">
+ <button class="btn bo !px-2 !py-1" onclick="qty('${p.id}',1)" aria-label="Agregar uno">+</button>
+ <button onclick="setQty('${p.id}',0)" class="text-red-600 px-1" aria-label="Eliminar"><i class="fa-solid fa-xmark"></i></button></div>`).join(''):'<p class="text-center text-sm text-ink/60 py-5">Tu carrito está vacío. Agrega componentes del catálogo.</p>';
+ const dm=$('disc');
+ if(k.u&&(k.pct||k.nx)){dm.classList.remove('hidden');dm.textContent=(k.pct?`Descuento por cantidad aplicado: ${k.pct}%. `:'')+(k.nx?`Con ${k.nx.min-k.u} unidades más obtienes ${k.nx.pct}% de descuento.`:'')}else dm.classList.add('hidden');
+ $('tsub').textContent=bs(k.sub);$('rdc').classList.toggle('hidden',!k.dc);$('tdc').textContent='- '+bs(k.dc);$('ttot').textContent=bs(k.tot);
+ $('send').disabled=!k.u;$('fabn').textContent=k.u;sync();
+}
+async function sendOrder(paid){
+ const k=calc();if(!k.items.length)return;
+ const name=$('cn').value.trim(),tel=$('cp').value.trim(),dir=$('cd').value.trim();
+ if(!admin){if(!name||!tel)return alert('Escribe tu nombre y tu teléfono.');if(st.en=='Envío'&&!dir)return alert('Escribe la dirección de envío.')}
+ for(const x of k.items)if(x.q>x.p.stock)return alert('Stock insuficiente de '+x.p.nombre);
+ if(admin&&st.pay=='Efectivo'&&!paid)return openCash();
+ const code='EB-'+Math.random().toString(36).slice(2,7).toUpperCase();
+ const o={codigo:code,cliente:name||'Mostrador',telefono:tel,entrega:admin?'Mostrador':st.en,direccion:st.en=='Envío'&&!admin?dir:'',pago:st.pay,
+  items:k.items.map(x=>({id:x.p.id,nombre:x.p.nombre,precio:x.p.precio,cant:x.q})),unidades:k.u,subtotal:k.sub,descuentoPct:k.pct,descuento:k.dc,total:k.tot,estado:admin?'entregado':'pendiente',fecha:Date.now(),...(admin&&st.pay=='Efectivo'?{efectivoRecibido:cash,cambio:+(cash-k.tot).toFixed(2)}:{})};
+ try{
+  if(admin){const b=writeBatch(db);b.set(doc(db,'pedidos',code),o);k.items.forEach(x=>b.update(doc(db,'productos',x.p.id),{stock:increment(-x.q)}));await b.commit()}
+  else await setDoc(doc(db,'pedidos',code),o);
+ }catch(e){return alert('No se pudo guardar: '+e.message)}
+ cart={};saveCart();$('cp').value='';$('cd').value='';rCart();
+ if(admin){hide('m-cash');return nota(o)}
+ const m=`Hola, quiero hacer este pedido (${code}):\n`+o.items.map(i=>`- ${i.cant} x ${i.nombre} (${bs(i.precio)})`).join('\n')+`\nSubtotal: ${bs(o.subtotal)}`+(o.descuento?`\nDescuento ${o.descuentoPct}%: -${bs(o.descuento)}`:'')+`\nTotal: ${bs(o.total)}\nEntrega: ${o.entrega}${o.direccion?' - '+o.direccion:''}\nPago: ${o.pago}\nCliente: ${o.cliente} - ${o.telefono}`;
+ window.open('https://wa.me/'+String(C.whatsapp).replace(/\D/g,'')+'?text='+encodeURIComponent(m),'_blank');
+ alert('Pedido '+code+' registrado. Guarda tu código para consultar su estado en "Mi pedido".');
+}
+// ---------- NOTA DE VENTA ----------
+function nota(o){
+ $('nota-area').innerHTML=`<div class="text-center border-b border-dashed border-ln pb-3"><h2 class="font-bold text-base">${esc(C.nombre)}</h2><p class="text-[10px]">NOTA DE VENTA ${esc(o.codigo)}</p><p class="text-[10px] text-ink/50">${dt(o.fecha)}</p></div>
+ <div class="flex justify-between border-b border-dashed border-ln py-2"><span>Cliente: <b>${esc(o.cliente)}</b></span><span>Pago: <b>${esc(o.pago)}</b></span></div>
+ <table class="w-full text-left my-2"><thead class="text-[10px] text-ink/50"><tr><th>Cant</th><th>Producto</th><th class="text-right">Subtotal</th></tr></thead><tbody>${o.items.map(i=>`<tr><td class="py-1">${i.cant}x</td><td>${esc(i.nombre)}</td><td class="text-right font-bold">${bs(i.cant*i.precio)}</td></tr>`).join('')}</tbody></table>
+ <div class="border-t border-dashed border-ln pt-2 space-y-0.5"><div class="flex justify-between"><span>Subtotal</span><span>${bs(o.subtotal)}</span></div>${o.descuento?`<div class="flex justify-between"><span>Descuento ${o.descuentoPct}%</span><span>- ${bs(o.descuento)}</span></div>`:''}<div class="flex justify-between font-bold text-sm"><span>TOTAL</span><span>${bs(o.total)}</span></div>${o.efectivoRecibido!=null?`<div class="flex justify-between"><span>Efectivo recibido</span><span>${bs(o.efectivoRecibido)}</span></div><div class="flex justify-between font-bold text-emerald-700"><span>Cambio</span><span>${bs(o.cambio)}</span></div>`:''}</div>
+ <p class="text-center text-[10px] text-ink/50 border-t border-dashed border-ln pt-3">Gracias por su compra</p>`;
+ show('m-nota');
+}
+function notaId(id){const o=O.find(x=>x.id==id);if(o)nota(o)}
+const pdfOpt=n=>({margin:.5,filename:n,image:{type:'jpeg',quality:.98},html2canvas:{scale:2},jsPDF:{unit:'in',format:'letter',orientation:'portrait'}});
+function notaPDF(){html2pdf().set(pdfOpt('NotaVenta_'+Date.now()+'.pdf')).from($('nota-area')).save()}
+async function notaShare(){
+ const n='NotaVenta_'+Date.now()+'.pdf';
+ try{
+  const blob=await html2pdf().set(pdfOpt(n)).from($('nota-area')).output('blob'),f=new File([blob],n,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Nota de venta',text:'Adjunto la nota de venta en PDF.'});
+  else{notaPDF();alert('El PDF se descargó en tu dispositivo para que lo adjuntes por WhatsApp.')}
+ }catch(e){notaPDF()}
+}
+
+let cash=0;
+function openCash(){const k=calc();$('ca-i').textContent=k.u;$('ca-s').textContent=bs(k.sub);$('ca-t').textContent=bs(k.tot);$('ca-c').textContent=$('cn').value.trim()||'Cliente general';$('ca-r').value='';cashCalc();show('m-cash')}
+function cashAdd(n){cash=Math.round((cash+n)*100)/100;$('ca-r').value=cash.toFixed(2);cashCalc()}
+function cashClear(){$('ca-r').value='';cashCalc()}
+function cashExact(){$('ca-r').value=calc().tot.toFixed(2);cashCalc()}
+function cashCalc(){
+ cash=parseFloat($('ca-r').value)||0;
+ const ch=Math.round((cash-calc().tot)*100)/100,ok=ch>=0;
+ $('ca-ch').textContent=ok?bs(ch):'Falta efectivo';
+ $('ca-ch').className=ok?'text-2xl font-bold text-emerald-700':'text-lg font-bold text-red-600';
+ $('ca-ok').disabled=!ok;
+}
+function openTrack(){$('tr').innerHTML='';show('m-trk')}
+async function track(){
+ const c=$('tk').value.trim().toUpperCase();if(!c)return;
+ const s=await getDoc(doc(db,'pedidos',c));
+ $('tr').innerHTML=s.exists()?`<div class="card p-3 space-y-1"><div class="flex justify-between"><b>${esc(c)}</b>${badge(s.data().estado)}</div><p class="text-xs text-ink/60">${dt(s.data().fecha)} - ${s.data().unidades} unidades</p><p class="font-bold">${bs(s.data().total)}</p></div>`:'<p class="text-red-600">No encontramos ese código.</p>';
+}
+
+// ---------- PEDIDOS (ADMIN) ----------
+function rPed(){
+ const a=O.filter(o=>o.estado=='pendiente'||o.estado=='confirmado');
+ $('s-ped').innerHTML='<h2 class="font-bold text-xl mb-3">Pedidos en curso</h2>'+(a.length?`<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${a.map(o=>`<div class="card p-4 space-y-2">
+ <div class="flex justify-between items-start"><div><b>${esc(o.codigo)}</b><p class="text-xs text-ink/60">${dt(o.fecha)}</p></div>${badge(o.estado)}</div>
+ <p class="text-sm"><b>${esc(o.cliente)}</b> - <a class="text-b font-semibold" target="_blank" href="https://wa.me/${wa(o.telefono||'')}">${esc(o.telefono)}</a></p>
+ <p class="text-xs text-ink/70">${esc(o.entrega)}${o.direccion?': '+esc(o.direccion):''} - Pago: ${esc(o.pago)}</p>
+ <ul class="text-sm border-y border-ln py-2">${o.items.map(i=>`<li class="flex justify-between"><span>${i.cant} x ${esc(i.nombre)}</span><span>${bs(i.cant*i.precio)}</span></li>`).join('')}</ul>
+ <div class="flex justify-between font-bold"><span>Total${o.descuentoPct?` (descuento ${o.descuentoPct}%)`:''}</span><span>${bs(o.total)}</span></div>
+ <div class="flex gap-2">${o.estado=='pendiente'?`<button class="btn bp flex-1" onclick="setEst('${o.id}','confirmado')">Confirmar y descontar stock</button>`:`<button class="btn bp flex-1" onclick="setEst('${o.id}','entregado')">Marcar entregado</button>`}<button class="btn bo !text-red-700" onclick="setEst('${o.id}','cancelado')">Cancelar</button></div></div>`).join('')}</div>`:'<p class="card p-8 text-center text-ink/60">No hay pedidos pendientes.</p>');
+}
+async function setEst(id,e){
+ const o=O.find(x=>x.id==id);if(!o)return;
+ if(e=='cancelado'&&!confirm('¿Cancelar este pedido?'))return;
+ const b=writeBatch(db);
+ if(e=='confirmado'){for(const i of o.items){const p=P.find(x=>x.id==i.id);if(!p||p.stock<i.cant)return alert('Stock insuficiente de '+i.nombre)}o.items.forEach(i=>b.update(doc(db,'productos',i.id),{stock:increment(-i.cant)}))}
+ if(e=='cancelado'&&o.estado=='confirmado')o.items.forEach(i=>b.update(doc(db,'productos',i.id),{stock:increment(i.cant)}));
+ b.update(doc(db,'pedidos',id),{estado:e});
+ try{await b.commit()}catch(x){alert('Error: '+x.message)}
+}
+
+// ---------- HISTORIAL Y REPORTES (ADMIN) ----------
+function rHis(){
+ const en=O.filter(o=>o.estado=='entregado'),t0=new Date().setHours(0,0,0,0),sum=a=>a.reduce((s,o)=>s+o.total,0),top={};
+ en.forEach(o=>o.items.forEach(i=>top[i.nombre]=(top[i.nombre]||0)+i.cant));
+ const tp=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=tp[0]?tp[0][1]:1;
+ $('s-his').innerHTML=`<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">${[['Ventas de hoy',bs(sum(en.filter(o=>o.fecha>=t0)))],['Ventas totales',bs(sum(en))],['Pedidos entregados',en.length],['Ticket promedio',bs(en.length?sum(en)/en.length:0)]].map(k=>`<div class="card p-4"><p class="text-xs text-ink/60">${k[0]}</p><p class="text-xl font-bold mt-1">${k[1]}</p></div>`).join('')}</div>
+ <div class="card p-4 mb-4"><h3 class="font-bold mb-2">Más vendidos</h3>${tp.length?tp.map(([n,c])=>`<div class="flex items-center gap-2 text-sm mb-1.5"><span class="w-40 truncate">${esc(n)}</span><div class="flex-1 bg-bg rounded h-2.5"><div class="bg-c h-2.5 rounded" style="width:${c/mx*100}%"></div></div><b>${c}</b></div>`).join(''):'<p class="text-sm text-ink/60">Aún no hay ventas entregadas.</p>'}</div>
+ <div class="card overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-ink/60 bg-bg"><tr><th class="p-3">Fecha</th><th>Código</th><th class="hidden sm:table-cell">Cliente</th><th class="hidden sm:table-cell">Pago</th><th>Total</th><th>Estado</th><th>Nota</th></tr></thead><tbody>${O.filter(o=>o.estado=='entregado'||o.estado=='cancelado').slice(0,60).map(o=>`<tr class="border-t border-ln"><td class="p-3">${dt(o.fecha)}</td><td>${esc(o.codigo)}</td><td class="hidden sm:table-cell">${esc(o.cliente)}</td><td class="hidden sm:table-cell">${esc(o.pago)}</td><td>${bs(o.total)}</td><td>${badge(o.estado)}</td><td class="pr-3"><button class="btn bo !px-2 !py-1 whitespace-nowrap" onclick="notaId('${o.id}')"><i class="fa-solid fa-receipt"></i> Ver nota</button></td></tr>`).join('')||'<tr><td class="p-4 text-ink/60" colspan="7">Sin registros todavía.</td></tr>'}</tbody></table></div>`;
+}
+
+// ---------- INVENTARIO (ADMIN) ----------
+function rInv(){
+ const lw=P.filter(low).length;
+ $('s-inv').innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h2 class="font-bold text-xl">Inventario</h2><p class="text-xs text-ink/60">${P.length} productos${lw?' - '+lw+' con stock bajo o agotado':''}</p></div><button class="btn bc" onclick="openProd()"><i class="fa-solid fa-plus"></i> Nuevo producto</button></div>
+ <div class="card overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-ink/60 bg-bg"><tr><th class="p-3">Producto</th><th class="hidden sm:table-cell">Categoría</th><th>Precio</th><th>Stock</th><th class="text-right pr-3">Acciones</th></tr></thead><tbody>${P.map(p=>`<tr class="border-t border-ln"><td class="p-3"><div class="flex items-center gap-2"><img src="${p.imagenUrl||PH}" class="w-10 h-10 object-contain bg-bg rounded" alt=""><div><p class="font-medium">${esc(p.nombre)}</p><p class="text-xs text-ink/60">${esc(p.sku)}</p></div></div></td><td class="hidden sm:table-cell">${esc(p.categoria)}</td><td>${bs(p.precio)}</td><td><b class="${p.stock<=0?'text-red-600':low(p)?'text-amber-600':''}">${p.stock}</b></td>
+ <td class="text-right pr-3 whitespace-nowrap"><button onclick="star('${p.id}')" class="px-1.5 ${p.destacado?'text-c':'text-ink/30'}" title="Destacar"><i class="fa-solid fa-star"></i></button><button onclick="openProd('${p.id}')" class="px-1.5 text-b" title="Editar"><i class="fa-solid fa-pen"></i></button><button onclick="delProd('${p.id}')" class="px-1.5 text-red-600" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')||'<tr><td class="p-4 text-ink/60" colspan="5">Aún no hay productos. Usa "Nuevo producto" para cargar el primero.</td></tr>'}</tbody></table></div>`;
+}
+function compress(f,max,cb,q=.72){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',q))};i.src=r.result};r.readAsDataURL(f)}
+function pickImg(el){if(el.files[0])compress(el.files[0],500,d=>{img=d;$('pv').src=d;$('pv').classList.remove('hidden')})}
+function openProd(id){
+ const p=P.find(x=>x.id==id)||{};
+ $('mp-t').textContent=id?'Editar producto':'Nuevo producto';$('pi').value=id||'';$('pn').value=p.nombre||'';$('pc').value=p.categoria||CATS[0];$('ps').value=p.sku||'';$('pp').value=p.precio??'';$('pa').value=p.precioAnterior||'';$('pst').value=p.stock??'';$('pf').checked=!!p.destacado;$('pd').value=p.descripcion||'';$('pe').value=p.especificaciones||'';$('pl').value=p.datasheet||'';
+ img=p.imagenUrl||'';$('pv').src=img;$('pv').classList.toggle('hidden',!img);show('m-prod');
+}
+async function saveProd(e){
+ e.preventDefault();const id=$('pi').value;
+ const d={nombre:$('pn').value.trim(),sku:$('ps').value.trim(),categoria:$('pc').value,precio:+$('pp').value,precioAnterior:+$('pa').value||0,stock:parseInt($('pst').value)||0,descripcion:$('pd').value.trim(),especificaciones:$('pe').value.trim(),datasheet:$('pl').value.trim(),destacado:$('pf').checked,imagenUrl:img};
+ try{id?await updateDoc(doc(db,'productos',id),d):await addDoc(collection(db,'productos'),d);hide('m-prod')}catch(x){alert('Error al guardar: '+x.message)}
+}
+const star=id=>updateDoc(doc(db,'productos',id),{destacado:!P.find(p=>p.id==id).destacado});
+async function delProd(id){if(confirm('¿Eliminar este producto?'))await deleteDoc(doc(db,'productos',id))}
+
+// ---------- PROVEEDORES (ADMIN) ----------
+function rProv(){
+ $('s-prov').innerHTML=`<div class="flex justify-between items-center mb-3"><h2 class="font-bold text-xl">Proveedores</h2><button class="btn bc" onclick="openProv()"><i class="fa-solid fa-plus"></i> Nuevo proveedor</button></div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${V.map(v=>`<div class="card p-4 space-y-1"><div class="flex justify-between"><b>${esc(v.empresa)}</b><button onclick="delProv('${v.id}')" class="text-red-600" aria-label="Eliminar"><i class="fa-solid fa-trash"></i></button></div><p class="text-sm">${esc(v.contacto||'Sin contacto')}</p><p class="text-xs text-ink/60">${esc(v.notas||'Sin notas')}</p><a target="_blank" href="https://wa.me/${wa(v.telefono)}" class="btn bo w-full mt-2"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${esc(v.telefono)}</a></div>`).join('')||'<p class="card p-8 text-center text-ink/60 col-span-full">Aún no hay proveedores registrados.</p>'}</div>`;
+}
+function openProv(){['pv-e','pv-c','pv-t','pv-n'].forEach(i=>$(i).value='');show('m-prov')}
+async function saveProv(e){e.preventDefault();try{await addDoc(collection(db,'proveedores'),{empresa:$('pv-e').value.trim(),contacto:$('pv-c').value.trim(),telefono:$('pv-t').value.trim(),notas:$('pv-n').value.trim()});hide('m-prov')}catch(x){alert('Error: '+x.message)}}
+async function delProv(id){if(confirm('¿Eliminar este proveedor?'))await deleteDoc(doc(db,'proveedores',id))}
+
+// ---------- CONFIGURACIÓN (ADMIN) ----------
+const rowT=(m='',p='')=>`<div data-r class="flex items-center gap-2"><span class="text-sm">Desde</span><input type="number" min="1" value="${m}" class="inp tm !w-24"><span class="text-sm">unidades:</span><input type="number" min="1" max="100" value="${p}" class="inp tp !w-20"><span class="text-sm">%</span><button type="button" onclick="this.parentElement.remove()" class="text-red-600 ml-auto" aria-label="Quitar tramo"><i class="fa-solid fa-trash"></i></button></div>`;
+const addT=()=>$('cf-t').insertAdjacentHTML('beforeend',rowT());
+function rCfg(){
+ cfgQR=C.qr||'';
+ $('s-cfg').innerHTML=`<div class="card p-5 max-w-2xl space-y-4"><h2 class="font-bold text-xl">Configuración</h2>
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <div><label class="lbl">Nombre de la tienda</label><input id="cf-n" class="inp" value="${esc(C.nombre)}"></div>
+  <div><label class="lbl">WhatsApp de la tienda (con código de país)</label><input id="cf-w" class="inp" inputmode="tel" value="${esc(C.whatsapp)}" placeholder="59171234567"></div>
+  <div><label class="lbl">Dirección de recojo</label><input id="cf-d" class="inp" value="${esc(C.direccion)}"></div>
+  <div><label class="lbl">Avisar stock bajo desde (unidades)</label><input id="cf-s" type="number" min="0" class="inp" value="${C.stockBajo}"></div>
+ </div>
+ <div><label class="lbl">Descuentos por cantidad (según unidades totales del pedido)</label><div id="cf-t" class="space-y-2">${C.descuentos.map(d=>rowT(d.min,d.pct)).join('')}</div><button type="button" class="btn bo mt-2" onclick="addT()"><i class="fa-solid fa-plus"></i> Agregar tramo</button></div>
+ <div><label class="lbl">QR de pago</label><input type="file" accept="image/*" onchange="pickQR(this)" class="text-xs"><img id="cf-q" src="${C.qr}" class="${C.qr?'':'hidden'} h-36 mt-2 border border-ln rounded bg-white p-1" alt=""></div>
+ <button class="btn bp" onclick="saveCfg()"><i class="fa-solid fa-floppy-disk"></i> Guardar configuración</button>
+ <div class="border-t border-ln pt-4"><p class="lbl">Datos de prueba (nombres que empiezan con "Prueba")</p><div class="flex gap-2 flex-wrap"><button class="btn bo" onclick="seed()">Cargar productos de prueba</button><button class="btn bo !text-red-700" onclick="clearTest()">Borrar datos de prueba</button></div></div></div>`;
+}
+function pickQR(el){if(el.files[0])compress(el.files[0],420,d=>{cfgQR=d;$('cf-q').src=d;$('cf-q').classList.remove('hidden')},.9)}
+async function saveCfg(){
+ const t=[...document.querySelectorAll('#cf-t [data-r]')].map(r=>({min:+r.querySelector('.tm').value,pct:+r.querySelector('.tp').value})).filter(d=>d.min>0&&d.pct>0&&d.pct<=100);
+ const n={nombre:$('cf-n').value.trim()||'ElectroBit',whatsapp:$('cf-w').value.replace(/\D/g,''),direccion:$('cf-d').value.trim(),stockBajo:+$('cf-s').value||0,descuentos:t,qr:cfgQR};
+ try{await setDoc(doc(db,'configuracion','tienda'),n);alert('Configuración guardada.')}catch(x){alert('Error: '+x.message)}
+}
+async function seed(){
+ const b=writeBatch(db);
+ [['Prueba Arduino UNO R3','Placas',85,20,'Placa con microcontrolador ATmega328P.','Voltaje: 5V\nPines digitales: 14',1],['Prueba ESP32 DevKit','Placas',55,15,'Placa con WiFi y Bluetooth.','Voltaje: 3.3V\nWiFi: 2.4 GHz',1],['Prueba Resistencia 220 ohm','Resistencias',0.5,500,'Resistencia de carbón de 1/4 W.','Tolerancia: 5%',0],['Prueba LED rojo 5mm','LEDs',0.8,300,'LED difuso de 5 mm.','Voltaje: 2V',0]]
+ .forEach((s,i)=>b.set(doc(collection(db,'productos')),{nombre:s[0],sku:'PRU-'+(i+1),categoria:s[1],precio:s[2],precioAnterior:0,stock:s[3],descripcion:s[4],especificaciones:s[5],datasheet:'',destacado:!!s[6],imagenUrl:''}));
+ try{await b.commit();alert('Productos de prueba cargados.')}catch(x){alert('Error: '+x.message)}
+}
+async function clearTest(){
+ if(!confirm('¿Borrar productos, pedidos y proveedores cuyo nombre empieza con "Prueba"?'))return;
+ const b=writeBatch(db),r=/^prueba/i;
+ P.filter(p=>r.test(p.nombre)).forEach(p=>b.delete(doc(db,'productos',p.id)));
+ O.filter(o=>r.test(o.cliente)).forEach(o=>b.delete(doc(db,'pedidos',o.id)));
+ V.filter(v=>r.test(v.empresa)).forEach(v=>b.delete(doc(db,'proveedores',v.id)));
+ try{await b.commit();alert('Datos de prueba borrados.')}catch(x){alert('Error: '+x.message)}
+}
+
+Object.assign(W,{goTab,toggleAdmin,rCat,setCat,add,qty,setQty,clearCart,detail,pick,sendOrder,openTrack,track,setEst,openProd,saveProd,pickImg,star,delProd,openProv,saveProv,delProv,addT,pickQR,saveCfg,seed,clearTest,hide,openCash,cashAdd,cashClear,cashExact,cashCalc,nota,notaId,notaPDF,notaShare,loginAdmin,closeAdm});
+
+$('pc').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+mode();goTab('cat');render();
+</script>
+</body>
+</html>
